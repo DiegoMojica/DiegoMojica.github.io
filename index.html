@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Diego Mojica, ingeniero de software</title>
+<meta name="description" content="Sistemas de citas, pedidos por WhatsApp e inventario para negocios. Prueba la demostración con el nombre del tuyo.">
+<meta property="og:title" content="Diego Mojica, ingeniero de software">
+<meta property="og:description" content="Sistemas de citas, pedidos por WhatsApp e inventario para negocios. Prueba la demostración con el nombre del tuyo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://diegomojica.github.io/">
+<meta property="og:image" content="https://diegomojica.github.io/vista.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;color-scheme:light;background:#fff;color:#111;font:17px/1.55 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.ancho{width:min(1240px,100% - 32px);margin-inline:auto}h1,h2,h3,p{margin:0}h1,h2{font-weight:500;line-height:1.08;text-wrap:balance}
+header{padding:22px 0}header p{color:#555}h1{font-size:clamp(32px,4.6vw,52px);padding:22px 0 28px}h2{font-size:clamp(28px,3.4vw,40px)}
+.prueba{background:#d8d8d4;padding:28px 0 36px}form{display:grid;grid-template-columns:1.4fr 1fr auto;gap:14px;align-items:end;margin-bottom:20px}
+label{font-weight:500;font-size:15px}input,select,button{display:block;width:100%;font:inherit;color:inherit;min-height:48px;padding:10px 14px;border:1px solid #111;border-radius:0;background:#fff;margin-top:4px}
+button{background:#ffe600;font-weight:700;cursor:pointer;padding-inline:24px}:focus-visible{outline:3px solid #111;outline-offset:3px}
+iframe{display:block;width:100%;height:min(820px,92vh);border:0;background:#fff}.nota{font-size:15px;margin-top:12px}
+.servicios{padding:72px 0}.servicios ul{list-style:none;margin:32px 0 0;padding:0}.servicios li{display:grid;grid-template-columns:1fr 1.5fr;gap:6px 40px;padding:20px 0;border-top:1px solid #111}.servicios h3{font-size:21px;font-weight:700;line-height:1.3}
+.fin{background:#111;color:#fff;padding:64px 0 72px}.fin ol{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:30px 0 44px;padding:0;list-style:none}.fin b{display:block;font-size:20px}.fin .cierre{font-size:20px;max-width:46ch}
+@media(max-width:700px){form,.servicios li,.fin ol{grid-template-columns:minmax(0,1fr)}h1{padding:10px 0 22px}.servicios{padding:52px 0}iframe{height:min(720px,88vh)}}
+</style></head><body>
+<header class="ancho"><b>Diego Mojica</b><p>Ingeniero de software</p></header>
+<div class="ancho"><h1>Sistemas de citas, pedidos e inventario para tu negocio</h1></div>
+<section class="prueba"><div class="ancho">
+<form id="probar"><label>Nombre de tu negocio<input id="nombre" maxlength="50" autocomplete="off" placeholder="Restaurante La Plaza"></label>
+<label>Tipo de negocio<select id="tipo"><option>restaurante</option><option>comida rápida</option><option>café</option><option>panadería</option><option>peluquería</option><option>belleza</option><option>odontología</option><option>veterinaria</option><option>clínica</option><option>masajes</option></select></label>
+<button>Ver con mi negocio</button></form>
+<iframe id="demo" title="Demostración interactiva" src="demo_menu.html#negocio=Restaurante+La+Plaza&amp;tipo=restaurante"></iframe>
+<p class="nota">Demostración con datos de ejemplo. Escribe en el chat como si fueras el cliente. No envía mensajes reales.</p></div></section>
+<section class="servicios ancho"><h2>Lo que puedo construir para ti</h2><ul>
+<li><h3>Pedidos ordenados hasta la cocina</h3><p>El pedido entra con productos, total, dirección y forma de pago. Nadie lo copia a mano y el cliente recibe avisos.</p></li>
+<li><h3>Citas y recordatorios</h3><p>El cliente reserva en las horas libres, y luego confirma, cambia o cancela. La agenda se actualiza sola.</p></li>
+<li><h3>Inventario y ventas del día</h3><p>Sabes qué se vende más, qué se está acabando y cuánto entró, sin esperar al cierre.</p></li>
+<li><h3>Clientes que vuelven</h3><p>Historial de clientes y avisos para quienes aceptaron recibirlos y llevan tiempo sin venir.</p></li>
+<li><h3>Página web</h3><p>Tus servicios, ubicación, horarios y botón de WhatsApp en una página rápida, hecha para celular.</p></li>
+<li><h3>Conexión con lo que ya usas</h3><p>Si ya tienes un asistente, una caja o una hoja de Excel, reviso cómo conectarlos para no escribir lo mismo dos veces.</p></li>
+</ul></section>
+<section class="fin"><div class="ancho"><h2>Cómo empezamos</h2><ol>
+<li><b>Me cuentas el problema</b>Qué te quita tiempo o te hace perder ventas.</li>
+<li><b>Recibes una propuesta</b>Qué incluye, cuánto cuesta y cuándo se entrega.</li>
+<li><b>Lo pruebas en tu negocio</b>Lo ajustamos contigo y tu equipo aprende a usarlo.</li></ol>
+<p class="cierre">Respóndeme en el mismo chat de WhatsApp donde recibiste este enlace y dime qué te gustaría dejar de hacer a mano.</p></div></section>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const pedidos = ["restaurante", "comida rápida", "café", "panadería"];
+  const mostrar = () => {
+    const tipo = $("tipo").value;
+    $("demo").src = (pedidos.includes(tipo) ? "demo_menu.html#" : "demo_citas.html#") +
+      new URLSearchParams({negocio: $("nombre").value.trim() || "Tu negocio", tipo});
+  };
+  $("tipo").onchange = mostrar;
+  $("probar").onsubmit = e => { e.preventDefault(); mostrar(); $("demo").scrollIntoView({block: "nearest"}); };
+}
+</script></body></html>

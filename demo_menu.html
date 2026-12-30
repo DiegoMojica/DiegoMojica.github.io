@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demostración</title><link rel="stylesheet" href="demo.css"></head>
+<body class="pedidos" data-vista="cliente">
+<header><div><h1 class="negocio"></h1><p>Pedidos por WhatsApp. Demostración con datos de ejemplo</p></div><button id="reiniciar">Reiniciar</button></header>
+<nav class="vistas" aria-label="Vista"><button value="cliente">Vista cliente</button><button value="negocio">Vista negocio</button></nav>
+<main><section class="telefono" aria-label="WhatsApp del cliente">
+<div class="contacto"><span class="inicial" aria-hidden="true"></span><div><b class="negocio"></b><span class="suave">Asistente automático</span></div></div>
+<div id="chat" role="log" tabindex="0" aria-label="Conversación"></div><div id="opciones"></div>
+<form id="escribir"><input name="texto" aria-label="Mensaje" placeholder="Escribe un mensaje" maxlength="120" autocomplete="off"><button class="lleno">Enviar</button></form>
+<div id="carta" role="dialog" aria-label="Menú" hidden><div><h2>Menú</h2><p class="suave">Platos y precios de ejemplo</p><div id="platos"></div></div>
+<footer><button id="volver">Volver</button><button id="agregar" class="lleno"></button></footer></div>
+</section><section class="panel" aria-label="Panel del negocio"><div class="cifras" id="cifras"></div>
+<section><h2>Pedidos en curso</h2><div class="tablero" id="tablero"></div></section>
+<div class="dos"><section><h2>Lo más vendido hoy</h2><ul class="agenda" id="vendido"></ul></section><section><h2>Inventario</h2><ul class="agenda" id="inventario"></ul></section></div>
+<section><h2>Lo que hizo el asistente solo</h2><ul id="registro"><li class="libre">Aquí verás cada mensaje y cambio automático.</li></ul></section></section></main>
+<script src="demo.js"></script>
+<script>
+const CARTAS = {
+  "café": {"Bebidas": [["Café americano", 5000], ["Capuchino", 8500], ["Limonada de coco", 11000]], "Para acompañar": [["Croissant de queso", 8000], ["Torta de zanahoria", 10000], ["Sándwich de pollo", 17000]]},
+  "panadería": {"Panes": [["Pan de queso", 3500], ["Croissant", 5000], ["Pan artesanal", 12000]], "Dulces y bebidas": [["Torta de chocolate", 9000], ["Milhoja", 8000], ["Café con leche", 5000]]},
+  "comida rápida": {"Principales": [["Hamburguesa clásica", 22000], ["Perro especial", 17000], ["Salchipapa", 19000]], "Extras y bebidas": [["Papas fritas", 8000], ["Gaseosa", 5000], ["Malteada", 12000]]},
+};
+const carta = CARTAS[datos.get("tipo")] || {"Platos": [["Plato del día", 18000], ["Pollo a la plancha", 27000], ["Pasta con verduras", 25000]], "Bebidas y postres": [["Jugo natural", 8000], ["Limonada", 7000], ["Postre de la casa", 11000]]};
+const platos = Object.values(carta).flat().map(([nombre, precio]) => ({nombre, precio, cantidad: 0}));
+const lineas = items => items.map(([nombre, , cantidad]) => `${cantidad} × ${nombre}`);
+const total = items => items.reduce((s, [, p, c]) => s + p * c, 0);
+const elegidos = () => platos.filter(p => p.cantidad).map(p => [p.nombre, p.precio, p.cantidad]);
+const ej = (...pares) => pares.map(([i, c]) => [platos[i].nombre, platos[i].precio, c]);
+const ETAPAS = ["Nuevos", "En preparación", "Listos"];
+const BOTON = ["Aceptar pedido", "Marcar listo", "Marcar entregado"];
+const pedidos = [
+  {numero: 41, cliente: "Laura Gómez", items: ej([0, 2], [3, 2]), entrega: "Recoger en el local", pago: "Efectivo", etapa: 1},
+  {numero: 42, cliente: "Andrés Vega", items: ej([1, 1], [4, 1]), entrega: "Mesa 6", pago: "Tarjeta", etapa: 2},
+  {numero: 40, cliente: "Paula Ríos", items: ej([2, 1], [5, 1]), entrega: "Mesa 2", pago: "Efectivo", etapa: 3},
+];
+let mio = null;
+const INICIAL = [14, 9, 6, 5, 8, 4], POCO = 3;
+const vendidos = p => pedidos.flatMap(o => o.items).reduce((s, [n, , cant]) => s + (n === p.nombre ? cant : 0), 0);
+const quedan = i => Math.max(0, INICIAL[i] - vendidos(platos[i]));
+
+const aviso = p => ["", `Tu pedido #${p.numero} fue aceptado y ya lo estamos preparando.`,
+  p.domicilio ? `Tu pedido #${p.numero} está listo y va en camino a ${p.entrega}.` : `Tu pedido #${p.numero} está listo.`,
+  `Tu pedido #${p.numero} fue entregado. Buen provecho.`][p.etapa];
+function avanzar(p) {
+  p.etapa++;
+  pintar();
+  registrar(`Avisó a ${p.cliente}: pedido #${p.numero} ${["", "en preparación", "listo", "entregado"][p.etapa]}`);
+  if (p !== mio) return;
+  bot(aviso(p));
+  if (p.etapa === 3 && pendiente) responder(null);
+}
+function pintar(nuevo) {
+  const ventas = pedidos.reduce((s, p) => s + total(p.items), 0);
+  cifras([["Pedidos hoy", pedidos.length], ["Ventas hoy", dinero(ventas)], ["Entregados", pedidos.filter(p => p.etapa === 3).length]]);
+  const orden = platos.map(p => [p.nombre, vendidos(p)]).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  $("vendido").replaceChildren(...orden.map(([n, v]) => el("li", {}, el("div", {}, n, el("div", {className: "barra", style: `width:${100 * v / orden[0][1]}%`})), el("b", {textContent: v}))));
+  $("inventario").replaceChildren(...platos.map((p, i) => el("li", {}, el("div", {textContent: p.nombre}),
+    el("span", {className: "estado" + (quedan(i) > POCO ? " ok" : ""), textContent: quedan(i) > POCO ? `${quedan(i)} disponibles` : `Quedan ${quedan(i)}`}))));
+  $("tablero").replaceChildren(...ETAPAS.map((nombre, etapa) => {
+    const aqui = pedidos.filter(p => p.etapa === etapa);
+    return el("section", {}, el("h3", {textContent: `${nombre} (${aqui.length})`}), ...(aqui.length ? aqui.map(p =>
+      el("article", {className: "pedido" + (p === nuevo ? " nuevo" : "")}, el("b", {textContent: `#${p.numero} ${p.cliente}`}),
+        el("ul", {}, ...lineas(p.items).map(t => el("li", {textContent: t}))), el("b", {textContent: dinero(total(p.items))}),
+        el("span", {className: "suave", textContent: `${p.entrega}. ${p.pago}`}),
+        el("button", {className: "lleno", textContent: BOTON[etapa], onclick: () => avanzar(p)})))
+      : [el("p", {className: "suave", textContent: "Sin pedidos"})]));
+  }));
+}
+
+function pintarTotal() {
+  const t = total(elegidos());
+  $("agregar").textContent = t ? `Continuar, ${dinero(t)}` : "Elige un plato";
+  $("agregar").disabled = !t;
+}
+let i = 0;
+for (const [grupo, lista] of Object.entries(carta)) {
+  $("platos").append(el("h3", {textContent: grupo}));
+  for (const _ of lista) {
+    const p = platos[i++], cantidad = el("output", {textContent: 0});
+    const boton = (signo, cambio) => el("button", {textContent: signo, ariaLabel: `${cambio > 0 ? "Agregar" : "Quitar"} ${p.nombre}`,
+      onclick: () => { cantidad.textContent = p.cantidad = Math.min(quedan(platos.indexOf(p)), Math.max(0, p.cantidad + cambio)); pintarTotal(); }});
+    $("platos").append(el("div", {className: "plato"}, el("div", {}, p.nombre, el("div", {className: "suave", textContent: dinero(p.precio)})), boton("−", -1), cantidad, boton("+", 1)));
+  }
+}
+function abrirCarta() {
+  $("carta").hidden = false;
+  pintarTotal();
+  $("volver").focus();
+  return new Promise(r => {
+    $("volver").onclick = () => { $("carta").hidden = true; r(false); };
+    $("agregar").onclick = () => { $("carta").hidden = true; r(true); };
+  });
+}
+
+async function conversar() {
+  let texto = `Hola, gracias por escribir a ${negocio}. Soy el asistente automático. ¿Quieres hacer un pedido?`;
+  do {
+    await preguntar(texto, ["Ver el menú y pedir"]);
+    texto = "Cuando quieras, aquí está el menú.";
+  } while (!await abrirCarta());
+  const items = elegidos();
+  burbuja(lineas(items).join("\n"), "yo");
+  const modo = await preguntar(`Tu pedido suma ${dinero(total(items))}. ¿Cómo lo quieres?`, ["A domicilio", "Recoger en el local", "Estoy en una mesa"]);
+  const entrega = modo === "A domicilio" ? await preguntar("¿A qué dirección lo llevamos?")
+    : modo === "Estoy en una mesa" ? "Mesa " + (await preguntar("¿Qué número de mesa?")).replace(/^mesa\s*/i, "") : modo;
+  const cliente = await preguntar("¿A nombre de quién?");
+  const pago = await preguntar("¿Cómo vas a pagar?", ["Efectivo", "Transferencia", "Tarjeta"]);
+  mio = {numero: 43, cliente, items, entrega, pago, domicilio: modo === "A domicilio", etapa: 0};
+  pedidos.push(mio);
+  pintar(mio);
+  platos.forEach((p, i) => { if (p.cantidad && quedan(i) <= POCO) registrar(`Alerta de inventario: quedan ${quedan(i)} de ${p.nombre}`); });
+  registrar(`Tomó el pedido #43 de ${cliente} por ${dinero(total(items))}`);
+  await bot(`Gracias, ${cliente}. Recibimos tu pedido #43.\n\n${lineas(items).join("\n")}\nTotal: ${dinero(total(items))}\n${entrega}\nPago: ${pago}\n\nTe aviso por aquí cuando avance.`);
+  momento("Ahora, en el panel del negocio, acepta el pedido #43");
+  while (mio.etapa < 3) {
+    if (await esperarRespuesta(["¿Cómo va mi pedido?"])) await bot(aviso(mio) || `Tu pedido #43 está esperando que ${negocio} lo acepte.`);
+  }
+  await cola;
+  await esperar(1200);
+  await calificar();
+  terminar();
+}
+pintar();
+conversar();
+</script></body></html>
